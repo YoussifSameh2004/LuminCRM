@@ -1,0 +1,115 @@
+﻿zoho-crm
++---docker-compose.yml
++---backend
+|   +---.env
+|   +---package.json
+|   +---package-lock.json
+|   \\---src
+|       +---app.js
+|       +---server.js
+|       +---common
+|       |   +---constants
+|       |   |   +---leadStatus.js
+|       |   |   +---permissions.js
+|       |   |   \\---roles.js
+|       |   +---errors
+|       |   |   +---ApiError.js
+|       |   |   \\---errorTypes.js
+|       |   +---middlewares
+|       |   |   +---auth.js
+|       |   |   +---errorHandler.js
+|       |   |   \\---validate.js
+|       |   \\---utils
+|       |       +---crypto.js
+|       |       +---date.js
+|       |       \\---pagination.js
+|       +---config
+|       |   +---env.js
+|       |   +---logger.js
+|       |   \\---security.js
+|       +---db
+|       |   +---index.js
+|       |   +---init.js
+|       |   +---migrations
+|       |   \\---seeders
+|       +---modules
+|       |   +---auth
+|       |   |   +---auth.controller.js
+|       |   |   +---auth.repository.js
+|       |   |   +---auth.routes.js
+|       |   |   +---auth.service.js
+|       |   |   \\---auth.validators.js
+|       |   +---permissions
+|       |   |   +---permission.model.js
+|       |   |   +---permission.repository.js
+|       |   |   \\---permission.routes.js
+|       |   +---roles
+|       |   |   +---role.model.js
+|       |   |   +---role.repository.js
+|       |   |   \\---role.routes.js
+|       |   \\---users
+|       |       +---loginLog.model.js
+|       |       +---user.controller.js
+|       |       +---user.model.js
+|       |       +---user.repository.js
+|       |       +---user.routes.js
+|       |       \\---user.service.js
+|       \\---routes
+|           \\---index.js
+\\---frontend
+    +---.gitignore
+    +---eslint.config.js
+    +---index.html
+    +---package.json
+    +---package-lock.json
+    +---README.md
+    +---vite.config.js
+    +---public
+    |   +---index.html
+    |   \\---vite.svg
+    \\---src
+        +---App.css
+        +---App.jsx
+        +---index.jsx
+        +---main.jsx
+        +---app
+        |   +---router.jsx
+        |   \\---store.js
+        +---assets
+        +---components
+        |   +---charts
+        |   +---layout
+        |   \\---ui
+        +---config
+        |   \\---apiClient.js
+        +---features
+        |   +---accounts
+        |   +---activities
+        |   +---auth
+        |   |   +---api.js
+        |   |   +---slice.js
+        |   |   +---components
+        |   |   |   +---LoginForm.jsx
+        |   |   |   \\---RegisterForm.jsx
+        |   |   \\---pages
+        |   |       +---LoginPage.jsx
+        |   |       +---NotFoundPage.jsx
+        |   |       \\---RegisterPage.jsx
+        |   +---automation
+        |   +---contacts
+        |   +---dashboards
+        |   +---deals
+        |   +---integration
+        |   +---leads
+        |   +---priceBooks
+        |   +---products
+        |   +---settings
+        |   \\---users
+        |       \\---api.js
+        +---hooks
+        |   \\---useAuth.js
+        +---pages
+        |   +---DashboardPage.jsx
+        |   \\---UserPage.jsx
+        +---styles
+        \\---utils
