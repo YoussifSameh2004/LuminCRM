@@ -3,18 +3,44 @@ import { login } from "../api";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../slice";
 import { useNavigate, Link } from "react-router-dom";
+import Input from "../../../components/ui/Input";
+import Button from "../../../components/ui/Button";
+import Card from "../../../components/ui/Card";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const validate = () => {
+    const newErrors = {};
+
+    if (!email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+
+    if (!password) {
+      newErrors.password = "Password is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (!validate()) {
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await login({ email, password });
@@ -29,47 +55,64 @@ export default function LoginForm() {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{ maxWidth: 400, margin: "80px auto" }}
-    >
-      <h2>Login</h2>
-      {error && <p style={{ color: "red" }}>{error}</p>}
+    <div className="auth-container">
+      <Card className="auth-card">
+        <Card.Body>
+          <div className="auth-header">
+            <h1 className="auth-logo">Zedny</h1>
+            <p className="auth-subtitle">Sign in to your account</p>
+          </div>
 
-      <div style={{ marginBottom: 8 }}>
-        <label>Email</label>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          style={{ width: "100%" }}
-        />
-      </div>
+          <form onSubmit={handleSubmit}>
+            {error && (
+              <div className="mb-md" style={{ padding: "var(--spacing-md)", backgroundColor: "var(--color-error-light)", borderRadius: "var(--radius-md)", color: "var(--color-error)" }}>
+                {error}
+              </div>
+            )}
 
-      <div style={{ marginBottom: 8 }}>
-        <label>Password</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          style={{ width: "100%" }}
-        />
-      </div>
+            <Input
+              label="Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={errors.email}
+              required
+              placeholder="Enter your email"
+            />
 
-      <button
-        type="submit"
-        disabled={loading}
-        style={{ marginTop: 12, width: "100%" }}
-      >
-        {loading ? "Logging in..." : "Login"}
-      </button>
+            <Input
+              label="Password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={errors.password}
+              required
+              placeholder="Enter your password"
+            />
 
-      <p style={{ marginTop: 12 }}>
-        Don&apos;t have an account?{" "}
-        <Link to="/register">Create one</Link>
-      </p>
-    </form>
+            <Button
+              type="submit"
+              variant="primary"
+              block
+              loading={loading}
+              className="mt-md"
+            >
+              Sign In
+            </Button>
+
+            <div className="text-center mt-sm">
+              <Link to="/request-reset" className="text-sm">
+                Forgot password?
+              </Link>
+            </div>
+
+            <div className="auth-footer">
+              Don't have an account?{" "}
+              <Link to="/register">Create one</Link>
+            </div>
+          </form>
+        </Card.Body>
+      </Card>
+    </div>
   );
 }

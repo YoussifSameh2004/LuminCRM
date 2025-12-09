@@ -4,7 +4,8 @@ import {
   getAllUsers,
   updateUserRole,
   updateUserStatus,
-  updateUserProfile
+  updateUserProfile,
+  getLoginLogs
 } from "./user.controller.js";
 import { authMiddleware, requireRoles } from "../../common/middlewares/auth.js";
 import { ROLES } from "../../common/constants/roles.js";
@@ -52,6 +53,13 @@ router.patch(
   authMiddleware,
   validate(updateProfileSchema),
   updateUserProfile
+);
+
+router.get(
+  "/login-logs",
+  authMiddleware,
+  requireRoles(ROLES.ADMIN),
+  getLoginLogs
 );
 
 export default router;

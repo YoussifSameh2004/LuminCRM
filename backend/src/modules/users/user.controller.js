@@ -1,5 +1,6 @@
 import { findAllUsers } from "./user.repository.js";
 import * as userService from "./user.service.js";
+import { pool } from "../../db/index.js";
 
 export async function getMe(req, res) {
   res.json({
@@ -85,6 +86,31 @@ export async function updateUserProfile(req, res, next) {
       success: true,
       message: "Profile updated successfully",
       user: updatedUser,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getLoginLogs(req, res, next) {
+  try {
+    const result = await pool.query(`
+      SELECT 
+        ll.id,
+        ll.created_at,
+        ll.success,
+        ll.ip_address,
+        ll.user_agent,
+        u.full_name,
+        u.email
+      FROM login_logs ll
+      LEFT JOIN users u ON ll.user_id = u.id
+      ORDER BY ll.created_at DESC
+      LIMIT 100
+    `);
+    res.json({
+      success: true,
+      logs: result.rows,
     });
   } catch (err) {
     next(err);

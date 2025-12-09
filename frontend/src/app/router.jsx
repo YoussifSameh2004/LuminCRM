@@ -7,6 +7,8 @@ import {
 } from "react-router-dom";
 import LoginPage from "../features/auth/pages/LoginPage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
+import RequestResetPage from "../features/auth/pages/RequestResetPage";
+import ResetPasswordPage from "../features/auth/pages/ResetPasswordPage";
 import DashboardPage from "../pages/DashboardPage";
 import NotFoundPage from "../features/auth/pages/NotFoundPage";
 import { useSelector } from "react-redux";
@@ -27,6 +29,8 @@ export default function AppRouter() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/request-reset" element={<RequestResetPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route
           path="/dashboard"

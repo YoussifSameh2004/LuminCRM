@@ -35,12 +35,30 @@ export async function initDb() {
     );
   `);
 
-  // 4) seed base roles
+  // 4) password_reset_tokens
   await pool.query(`
-    INSERT INTO roles (name)
-    VALUES ('ADMIN'), ('MANAGER'), ('SALES'), ('SUPPORT')
-    ON CONFLICT (name) DO NOTHING;
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      token VARCHAR(255) UNIQUE NOT NULL,
+      expires_at TIMESTAMP NOT NULL,
+      used BOOLEAN DEFAULT FALSE,
+      created_at TIMESTAMP DEFAULT NOW()
+    );
   `);
 
-  console.log("✅ Database schema ensured (roles, users, login_logs)");
+  // 5) seed base roles in specific order
+  await pool.query(`
+    INSERT INTO roles (id, name)
+    VALUES (1, 'ADMIN'), (2, 'MANAGER'), (3, 'SALES'), (4, 'SUPPORT')
+    ON CONFLICT (id) DO NOTHING;
+  `);
+
+  // Update sequence to continue from 5
+  await pool.query(`
+    SELECT setval('roles_id_seq', (SELECT MAX(id) FROM roles));
+  `);
+
+  console.log("✅ Database schema ensured (roles, users, login_logs, password_reset_tokens)");
+  console.log("   Role IDs: ADMIN=1, MANAGER=2, SALES=3, SUPPORT=4");
 }

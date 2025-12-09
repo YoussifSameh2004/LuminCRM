@@ -1,24 +1,76 @@
 import React from "react";
 import { useAuth } from "../hooks/useAuth";
-import { Link } from "react-router-dom";
+import MainLayout from "../components/layout/MainLayout";
+import Card from "../components/ui/Card";
 
 export default function DashboardPage() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   return (
-    <div style={{ padding: 32 }}>
-      <h1>Dashboard</h1>
-      {user && (
-        <>
-          <p>
-            Welcome, <strong>{user.full_name || user.fullName || user.email}</strong>
-          </p>
-          <div style={{ marginTop: 16 }}>
-            <Link to="/users">Go to Users page</Link>
-          </div>
-        </>
-      )}
-      <button onClick={logout} style={{ marginTop: 16 }}>Logout</button>
-    </div>
+    <MainLayout>
+      <div className="page-header">
+        <h1 className="page-title">Dashboard</h1>
+        <p className="page-description">
+          Welcome to your CRM dashboard
+        </p>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "var(--spacing-lg)" }}>
+        <Card>
+          <Card.Header>
+            <Card.Title>Quick Stats</Card.Title>
+          </Card.Header>
+          <Card.Body>
+            <div className="flex flex-col gap-md">
+              <div>
+                <div className="text-sm text-gray-600">Total Leads</div>
+                <div className="text-2xl font-bold">0</div>
+              </div>
+              <div>
+                <div className="text-sm text-gray-600">Active Deals</div>
+                <div className="text-2xl font-bold">0</div>
+              </div>
+              <div>
+                <div className="text-sm text-gray-600">Contacts</div>
+                <div className="text-2xl font-bold">0</div>
+              </div>
+            </div>
+          </Card.Body>
+        </Card>
+
+        <Card>
+          <Card.Header>
+            <Card.Title>Your Profile</Card.Title>
+          </Card.Header>
+          <Card.Body>
+            <div className="flex flex-col gap-sm">
+              <div>
+                <div className="text-sm text-gray-600">Name</div>
+                <div className="font-medium">{user?.full_name || user?.fullName || "N/A"}</div>
+              </div>
+              <div>
+                <div className="text-sm text-gray-600">Email</div>
+                <div className="font-medium">{user?.email}</div>
+              </div>
+              <div>
+                <div className="text-sm text-gray-600">Role</div>
+                <div className="font-medium">{user?.role || "User"}</div>
+              </div>
+            </div>
+          </Card.Body>
+        </Card>
+
+        <Card>
+          <Card.Header>
+            <Card.Title>Recent Activity</Card.Title>
+          </Card.Header>
+          <Card.Body>
+            <div className="text-sm text-gray-500">
+              No recent activity
+            </div>
+          </Card.Body>
+        </Card>
+      </div>
+    </MainLayout>
   );
 }

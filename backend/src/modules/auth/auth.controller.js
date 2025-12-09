@@ -1,27 +1,23 @@
 import { registerUser, loginUser } from "./auth.service.js";
+import { requestPasswordResetService, resetPasswordService } from "./passwordReset.service.js";
 
 export async function registerController(req, res, next) {
   try {
     const { fullName, email, password } = req.body;
+    const result = await registerUser({ fullName, email, password });
 
-    const { user, accessToken, refreshToken } = await registerUser({
-      fullName,
-      email,
-      password,
+    res.cookie("refreshToken", result.refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
 
-    res
-      .cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: false, // change to true in production with HTTPS
-      })
-      .status(201)
-      .json({
-        success: true,
-        user,
-        accessToken,
-      });
+    res.status(201).json({
+      success: true,
+      user: result.user,
+      accessToken: result.accessToken,
+    });
   } catch (err) {
     next(err);
   }
@@ -31,27 +27,50 @@ export async function loginController(req, res, next) {
   try {
     const { email, password } = req.body;
 
-    const ip = req.ip;
-    const userAgent = req.get("user-agent");
+    const ip = req.ip || req.connection.remoteAddress;
+    const userAgent = req.get("user-agent") || "";
 
-    const { user, accessToken, refreshToken } = await loginUser({
+    const result = await loginUser({
       email,
       password,
       ip,
       userAgent,
     });
 
-    res
-      .cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: false,
-      })
-      .json({
-        success: true,
-        user,
-        accessToken,
-      });
+    res.cookie("refreshToken", result.refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    res.json({
+      success: true,
+      user: result.user,
+      accessToken: result.accessToken,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function requestPasswordResetController(req, res, next) {
+  try {
+    const { email } = req.body;
+    const result = await requestPasswordResetService(email);
+
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resetPasswordController(req, res, next) {
+  try {
+    const { token, newPassword } = req.body;
+    const result = await resetPasswordService(token, newPassword);
+
+    res.json(result);
   } catch (err) {
     next(err);
   }
