@@ -4,9 +4,15 @@ import { useSelector } from "react-redux";
 import MainLayout from "../components/layout/MainLayout";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
-import Badge from "../components/ui/Badge";
-import Spinner from "../components/ui/Spinner";
 import EditUserRoleModal from "../features/users/components/EditUserRoleModal";
+import UserDetailModal from "../features/users/components/UserDetailModal";
+import InviteUserModal from "../features/users/components/InviteUserModal";
+import AssignCompanyModal from "../features/users/components/AssignCompanyModal";
+import RoleBadge from "../components/ui/RoleBadge";
+import StatusBadge from "../components/ui/StatusBadge";
+import Spinner from "../components/ui/Spinner";
+
+import { toast } from "react-toastify";
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -14,6 +20,15 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState(null);
   const [showRoleModal, setShowRoleModal] = useState(false);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [showAssignModal, setShowAssignModal] = useState(false);
+
+  // Filter states
+  const [searchTerm, setSearchTerm] = useState("");
+  const [roleFilter, setRoleFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all"); // all, active, inactive
+
   const auth = useSelector((state) => state.auth);
 
   const loadUsers = async () => {
@@ -26,6 +41,7 @@ export default function UsersPage() {
       setError(
         err.response?.data?.message || "Failed to load users"
       );
+      toast.error("Failed to load users");
     } finally {
       setLoading(false);
     }
@@ -39,8 +55,9 @@ export default function UsersPage() {
     try {
       await updateUserRole(userId, roleId);
       await loadUsers(); // Reload users
+      toast.success("User role updated successfully");
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to update role");
+      toast.error(err.response?.data?.message || "Failed to update role");
     }
   };
 
@@ -53,25 +70,13 @@ export default function UsersPage() {
     try {
       await updateUserStatus(userId, !currentStatus);
       await loadUsers(); // Reload users
+      toast.success(`User ${action}d successfully`);
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to update status");
+      toast.error(err.response?.data?.message || "Failed to update status");
     }
   };
 
-  const getRoleBadgeVariant = (role) => {
-    switch (role) {
-      case "ADMIN":
-        return "error";
-      case "MANAGER":
-        return "warning";
-      case "SALES":
-        return "primary";
-      case "SUPPORT":
-        return "success";
-      default:
-        return "gray";
-    }
-  };
+  // Removed getRoleBadgeVariant as it is now inside RoleBadge component
 
   if (!auth.user) {
     return (
@@ -85,11 +90,19 @@ export default function UsersPage() {
 
   return (
     <MainLayout>
-      <div className="page-header">
-        <h1 className="page-title">Users</h1>
-        <p className="page-description">
-          Manage user accounts and permissions
-        </p>
+      <div className="page-header flex justify-between items-center">
+        <div>
+          <h1 className="page-title">Users</h1>
+          <p className="page-description">
+            Manage user accounts and permissions
+          </p>
+        </div>
+        <Button variant="primary" onClick={() => {
+          console.log("Invite User Clicked");
+          setShowInviteModal(true);
+        }}>
+          Invite User
+        </Button>
       </div>
 
       {error && (
@@ -97,6 +110,47 @@ export default function UsersPage() {
           {error}
         </div>
       )}
+
+      {/* Search and Filters */}
+      <Card className="mb-md">
+        <Card.Body>
+          <div className="flex flex-wrap gap-md items-center">
+            <div className="flex-1" style={{ minWidth: '200px' }}>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Search by name or email..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div style={{ minWidth: '150px' }}>
+              <select
+                className="form-select"
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+              >
+                <option value="">All Roles</option>
+                <option value="ADMIN">Admin</option>
+                <option value="MANAGER">Manager</option>
+                <option value="SALES">Sales</option>
+                <option value="SUPPORT">Support</option>
+              </select>
+            </div>
+            <div style={{ minWidth: '150px' }}>
+              <select
+                className="form-select"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+        </Card.Body>
+      </Card>
 
       <Card>
         <Card.Body style={{ padding: 0 }}>
@@ -119,40 +173,72 @@ export default function UsersPage() {
                     <th>Role</th>
                     <th>Status</th>
                     <th>Created</th>
+                    <th>Last Login</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {users.map((user) => (
+                  {users.filter(user => {
+                    const lowerTerm = searchTerm.toLowerCase();
+                    const matchesSearch = user.full_name.toLowerCase().includes(lowerTerm) ||
+                      user.email.toLowerCase().includes(lowerTerm);
+                    const matchesRole = roleFilter ? user.role === roleFilter : true;
+                    const matchesStatus = statusFilter === 'all' ? true :
+                      (statusFilter === 'active' ? user.is_active : !user.is_active);
+                    return matchesSearch && matchesRole && matchesStatus;
+                  }).map((user) => (
                     <tr key={user.id}>
                       <td>{user.id}</td>
                       <td className="font-medium">{user.full_name}</td>
                       <td>{user.email}</td>
                       <td>
-                        <Badge variant={getRoleBadgeVariant(user.role)}>
-                          {user.role || "N/A"}
-                        </Badge>
+                        <RoleBadge role={user.role} />
                       </td>
                       <td>
-                        <Badge variant={user.is_active ? "success" : "gray"}>
-                          {user.is_active ? "Active" : "Inactive"}
-                        </Badge>
+                        <StatusBadge isActive={user.is_active} />
                       </td>
                       <td className="text-sm text-gray-600">
                         {new Date(user.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="text-sm text-gray-600">
+                        {user.last_login ? new Date(user.last_login).toLocaleString() : "Never"}
                       </td>
                       <td>
                         <div className="table-actions">
                           <Button
                             size="sm"
+                            variant="secondary"
+                            onClick={() => {
+                              setSelectedUser(user);
+                              setShowDetailModal(true);
+                            }}
+                          >
+                            View
+                          </Button>
+                          <Button
+                            size="sm"
                             variant="primary"
                             onClick={() => {
+                              console.log("Change Role Clicked", user);
                               setSelectedUser(user);
                               setShowRoleModal(true);
                             }}
                           >
                             Change Role
                           </Button>
+                          {auth.user.role === "SUPER_ADMIN" && (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => {
+                                console.log("Assign Co. Clicked", user);
+                                setSelectedUser(user);
+                                setShowAssignModal(true);
+                              }}
+                            >
+                              Assign Co.
+                            </Button>
+                          )}
                           <Button
                             size="sm"
                             variant={user.is_active ? "danger" : "success"}
@@ -180,6 +266,42 @@ export default function UsersPage() {
           }}
           user={selectedUser}
           onSave={(roleId) => handleRoleChange(selectedUser.id, roleId)}
+        />
+      )}
+
+      {selectedUser && (
+        <UserDetailModal
+          isOpen={showDetailModal}
+          onClose={() => {
+            setShowDetailModal(false);
+            setSelectedUser(null);
+          }}
+          user={selectedUser}
+        />
+      )}
+
+      {showInviteModal && (
+        <InviteUserModal
+          onClose={() => setShowInviteModal(false)}
+          onSuccess={() => {
+            loadUsers();
+            setShowInviteModal(false);
+          }}
+        />
+      )}
+
+      {showAssignModal && selectedUser && (
+        <AssignCompanyModal
+          user={selectedUser}
+          onClose={() => {
+            setShowAssignModal(false);
+            setSelectedUser(null);
+          }}
+          onSuccess={() => {
+            loadUsers();
+            setShowAssignModal(false);
+            setSelectedUser(null);
+          }}
         />
       )}
     </MainLayout>

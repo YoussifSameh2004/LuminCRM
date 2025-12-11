@@ -3,6 +3,7 @@ import Sidebar from "./Sidebar";
 import Header from "./Header";
 
 export default function MainLayout({ children }) {
+    console.log("MainLayout: Rendering", { children });
     return (
         <div className="app-layout">
             <Sidebar />

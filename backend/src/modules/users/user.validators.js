@@ -31,3 +31,19 @@ export const updateProfileSchema = Joi.object({
 }).min(1).messages({
     'object.min': 'At least one field must be provided'
 });
+
+export const inviteUserSchema = Joi.object({
+    email: Joi.string().email().max(150).required()
+        .messages({
+            'string.email': 'Please provide a valid email address',
+            'string.max': 'Email must not exceed 150 characters',
+            'any.required': 'Email is required'
+        }),
+    roleId: Joi.number().integer().min(1).required()
+        .messages({
+            'number.base': 'Role ID must be a number',
+            'number.min': 'Invalid role ID',
+            'any.required': 'Role ID is required'
+        }),
+    companyId: Joi.number().integer().min(1).optional() // For Super Admin override
+});

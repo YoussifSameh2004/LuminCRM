@@ -3,4 +3,5 @@ export const ROLES = {
   MANAGER: "MANAGER",
   SALES: "SALES",
   SUPPORT: "SUPPORT",
+  SUPER_ADMIN: "SUPER_ADMIN",
 };

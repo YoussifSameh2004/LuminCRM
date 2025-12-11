@@ -5,7 +5,8 @@ import { useSelector } from "react-redux";
 export default function Sidebar() {
     const location = useLocation();
     const user = useSelector((state) => state.auth.user);
-    const isAdmin = user?.role === "ADMIN";
+    const isSuperAdmin = user?.role === "SUPER_ADMIN";
+    const isAdmin = user?.role === "ADMIN" || isSuperAdmin;
 
     const isActive = (path) => location.pathname === path;
 
@@ -33,6 +34,16 @@ export default function Sidebar() {
                     >
                         <span>👥</span>
                         <span>Users</span>
+                    </Link>
+                )}
+
+                {isSuperAdmin && (
+                    <Link
+                        to="/companies"
+                        className={`sidebar-nav-item ${isActive("/companies") ? "active" : ""}`}
+                    >
+                        <span>🏢</span>
+                        <span>Companies</span>
                     </Link>
                 )}
 

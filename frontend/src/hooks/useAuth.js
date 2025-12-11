@@ -23,6 +23,7 @@ export function useAuth() {
             })
           );
         } catch (e) {
+          console.error("useAuth: fetchMe failed", e);
           dispatch(logout());
         }
       }

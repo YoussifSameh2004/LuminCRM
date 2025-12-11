@@ -7,10 +7,17 @@ import AppRouter from "./app/router";
 import { Provider } from "react-redux";
 import { store } from "./app/store";
 
+import ErrorBoundary from "./components/common/ErrorBoundary";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <Provider store={store}>
-      <AppRouter />
+      <ErrorBoundary>
+        <AppRouter />
+        <ToastContainer position="top-right" autoClose={3000} />
+      </ErrorBoundary>
     </Provider>
   </React.StrictMode>
 );

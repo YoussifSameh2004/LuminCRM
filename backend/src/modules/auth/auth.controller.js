@@ -1,4 +1,4 @@
-import { registerUser, loginUser } from "./auth.service.js";
+import { registerUser, loginUser, refreshAccessTokenService as refreshAccessToken } from "./auth.service.js";
 import { requestPasswordResetService, resetPasswordService } from "./passwordReset.service.js";
 
 export async function registerController(req, res, next) {
@@ -71,6 +71,37 @@ export async function resetPasswordController(req, res, next) {
     const result = await resetPasswordService(token, newPassword);
 
     res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+
+export async function refreshAccessTokenController(req, res, next) {
+  try {
+    // Try cookie first, then body
+    const refreshToken = req.cookies.refreshToken || req.body.refreshToken;
+
+    if (!refreshToken) {
+      return res.status(401).json({ message: "Refresh Token Required" });
+    }
+
+    const result = await refreshAccessToken(refreshToken);
+
+    // Set new refresh token cookie
+    res.cookie("refreshToken", result.refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    res.json({
+      success: true,
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken, // verify if client needs to update localStorage
+      user: result.user
+    });
   } catch (err) {
     next(err);
   }
