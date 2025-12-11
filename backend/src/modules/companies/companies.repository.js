@@ -22,3 +22,53 @@ export async function findCompanyById(id) {
     );
     return result.rows[0] || null;
 }
+
+export async function findCompanyByName(name) {
+    const result = await pool.query(
+        `SELECT * FROM companies WHERE name = $1`,
+        [name]
+    );
+    return result.rows[0] || null;
+}
+
+export async function updateCompany(id, { name, isActive }) {
+    const updates = [];
+    const values = [];
+    let paramCount = 1;
+
+    if (name !== undefined) {
+        updates.push(`name = $${paramCount++}`);
+        values.push(name);
+    }
+    if (isActive !== undefined) {
+        updates.push(`is_active = $${paramCount++}`);
+        values.push(isActive);
+    }
+
+    updates.push(`updated_at = NOW()`);
+    values.push(id);
+
+    const result = await pool.query(
+        `UPDATE companies 
+         SET ${updates.join(', ')}
+         WHERE id = $${paramCount}
+         RETURNING *`,
+        values
+    );
+    return result.rows[0];
+}
+
+export async function deleteCompany(id) {
+    await pool.query(
+        `DELETE FROM companies WHERE id = $1`,
+        [id]
+    );
+    return true;
+}
+
+export async function unlinkUsersFromCompany(companyId) {
+    await pool.query(
+        `UPDATE users SET company_id = NULL, role_id = NULL WHERE company_id = $1`,
+        [companyId]
+    );
+}

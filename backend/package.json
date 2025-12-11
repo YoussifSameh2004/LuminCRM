@@ -8,7 +8,9 @@
     "dev": "cross-env NODE_ENV=development nodemon src/server.js",
     "start": "cross-env NODE_ENV=production node src/server.js",
     "create-admin": "node src/scripts/createAdmin.js",
-    "create-super-admin": "node src/scripts/createSuperAdmin.js"
+    "create-admin": "node src/scripts/createAdmin.js",
+    "create-super-admin": "node src/scripts/createSuperAdmin.js",
+    "db:reset": "node src/scripts/resetDb.js"
   },
   "keywords": [],
   "author": "",

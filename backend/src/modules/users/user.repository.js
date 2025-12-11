@@ -12,7 +12,7 @@ export async function findUserByEmail(email) {
   return result.rows[0] || null;
 }
 
-export async function createUser({ fullName, email, passwordHash, roleId, companyId }) {
+export async function createUser({ fullName, email, passwordHash, roleId = null, companyId = null }) {
   const result = await pool.query(
     `INSERT INTO users (full_name, email, password_hash, role_id, company_id)
      VALUES ($1, $2, $3, $4, $5)
