@@ -1,5 +1,8 @@
 import * as userRepo from "./user.repository.js";
 import { ApiError } from "../../common/errors/ApiError.js";
+import { hashPassword } from "../../common/utils/crypto.js";
+import crypto from "crypto";
+import { sendInvitationEmail } from "../../services/email.service.js";
 
 export async function updateUserRoleService(userId, roleId, requestingUserId) {
     // Verify the role exists
@@ -92,3 +95,99 @@ export async function updateUserProfileService(userId, updates, requestingUserId
         updatedAt: updatedUser.updated_at
     };
 }
+
+export async function inviteUserService({ email, roleId, companyId }) {
+    // Check if user exists
+    const existingUser = await userRepo.findUserByEmail(email);
+    if (existingUser) {
+        // In a real app, we might invite them to join another company (multi-company user)
+        // For this single-company implementation, we'll error if they already exist
+        throw new ApiError(400, "User with this email already exists");
+    }
+
+    // Check if invitation exists
+    // We could check if there is a pending invitation for this email
+    // For simplicity, we just create a new one (or could update existing)
+
+    const token = crypto.randomBytes(32).toString("hex");
+
+    const invitation = await userRepo.createInvitation({
+        email,
+        companyId,
+        roleId,
+        token
+    });
+
+    const invitationLink = `http://localhost:5173/invitations/${token}`;
+    await sendInvitationEmail(email, invitationLink);
+
+    return {
+        message: "Invitation sent successfully",
+        invitationLink, // Returning for debug/dev convenience
+        token
+    };
+}
+
+export async function getInvitationService(token) {
+    const invitation = await userRepo.findInvitationByToken(token);
+    if (!invitation) {
+        throw new ApiError(404, "Invalid or expired invitation token");
+    }
+    if (invitation.status !== 'PENDING') {
+        throw new ApiError(400, "Invitation has already been responded to");
+    }
+    return invitation;
+}
+
+export async function acceptInvitationService(token, { fullName, password }) {
+    const invitation = await userRepo.findInvitationByToken(token);
+    if (!invitation || invitation.status !== 'PENDING') {
+        throw new ApiError(400, "Invalid or expired invitation");
+    }
+
+    // Create the user
+    const passwordHash = await hashPassword(password);
+    const newUser = await userRepo.createUser({
+        fullName,
+        email: invitation.email,
+        passwordHash,
+        roleId: invitation.role_id,
+        companyId: invitation.company_id
+    });
+
+    // Mark invitation as accepted
+    await userRepo.updateInvitationStatus(invitation.id, 'ACCEPTED');
+
+    return newUser;
+}
+
+export async function rejectInvitationService(token) {
+    const invitation = await userRepo.findInvitationByToken(token);
+    if (!invitation || invitation.status !== 'PENDING') {
+        throw new ApiError(400, "Invalid or expired invitation");
+    }
+
+    // Mark invitation as rejected
+    await userRepo.updateInvitationStatus(invitation.id, 'REJECTED');
+
+    return { message: "Invitation rejected" };
+}
+
+export async function assignUserToCompanyService(userId, companyId, roleId) {
+    const user = await userRepo.findUserById(userId);
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    const updatedUser = await userRepo.updateUserCompany(userId, companyId, roleId);
+
+    return {
+        id: updatedUser.id,
+        fullName: updatedUser.full_name,
+        email: updatedUser.email,
+        roleId: updatedUser.role_id,
+        companyId: updatedUser.company_id,
+        updatedAt: updatedUser.updated_at
+    };
+}
+

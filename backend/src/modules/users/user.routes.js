@@ -5,7 +5,11 @@ import {
   updateUserRole,
   updateUserStatus,
   updateUserProfile,
-  getLoginLogs
+  getLoginLogs,
+  inviteUser,
+  assignUserToCompany,
+  getInvitation,
+  respondToInvitation
 } from "./user.controller.js";
 import { authMiddleware, requireRoles } from "../../common/middlewares/auth.js";
 import { ROLES } from "../../common/constants/roles.js";
@@ -13,7 +17,8 @@ import { validate } from "../../common/middlewares/validate.js";
 import {
   updateRoleSchema,
   updateStatusSchema,
-  updateProfileSchema
+  updateProfileSchema,
+  inviteUserSchema
 } from "./user.validators.js";
 
 const router = Router();
@@ -61,5 +66,26 @@ router.get(
   requireRoles(ROLES.ADMIN),
   getLoginLogs
 );
+
+// Invite user (Any Admin can invite to their company)
+router.post(
+  "/invite",
+  authMiddleware,
+  requireRoles(ROLES.ADMIN, ROLES.SUPER_ADMIN),
+  validate(inviteUserSchema),
+  inviteUser
+);
+
+// Assign company (SUPER_ADMIN only)
+router.put(
+  "/:id/assign-company",
+  authMiddleware,
+  requireRoles(ROLES.SUPER_ADMIN),
+  assignUserToCompany
+);
+
+// Public routes for accepting/rejecting invitations
+router.get("/invitations/:token", getInvitation);
+router.post("/invitations/:token/respond", respondToInvitation);
 
 export default router;

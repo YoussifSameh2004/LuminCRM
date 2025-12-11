@@ -44,9 +44,11 @@ export default function LoginForm() {
     setLoading(true);
     try {
       const res = await login({ email, password });
-      const { user, accessToken } = res.data;
-      dispatch(setCredentials({ user, accessToken }));
+      const { user, accessToken, refreshToken } = res.data;
+      dispatch(setCredentials({ user, accessToken, refreshToken }));
+      console.log("logged in before dashboard");
       navigate("/dashboard");
+      console.log("logged in after dashboard");
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     } finally {

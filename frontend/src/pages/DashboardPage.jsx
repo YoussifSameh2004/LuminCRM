@@ -2,71 +2,74 @@ import React from "react";
 import { useAuth } from "../hooks/useAuth";
 import MainLayout from "../components/layout/MainLayout";
 import Card from "../components/ui/Card";
+import StatCard from "../components/ui/StatCard";
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { } = useAuth();
+  console.log("DashboardPage: Rendering");
+
+  React.useEffect(() => {
+    console.log("DashboardPage: Mounted");
+  }, []);
 
   return (
     <MainLayout>
       <div className="page-header">
         <h1 className="page-title">Dashboard</h1>
         <p className="page-description">
-          Welcome to your CRM dashboard
+          Overview of your performance
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "var(--spacing-lg)" }}>
-        <Card>
-          <Card.Header>
-            <Card.Title>Quick Stats</Card.Title>
-          </Card.Header>
-          <Card.Body>
-            <div className="flex flex-col gap-md">
-              <div>
-                <div className="text-sm text-gray-600">Total Leads</div>
-                <div className="text-2xl font-bold">0</div>
-              </div>
-              <div>
-                <div className="text-sm text-gray-600">Active Deals</div>
-                <div className="text-2xl font-bold">0</div>
-              </div>
-              <div>
-                <div className="text-sm text-gray-600">Contacts</div>
-                <div className="text-2xl font-bold">0</div>
-              </div>
-            </div>
-          </Card.Body>
-        </Card>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "var(--spacing-lg)", marginBottom: "var(--spacing-xl)" }}>
+        <StatCard
+          title="Total Leads"
+          value="142"
+          variant="primary"
+          icon={<span>🎯</span>}
+        />
+        <StatCard
+          title="Open Deals"
+          value="28"
+          variant="warning"
+          icon={<span>💼</span>}
+        />
+        <StatCard
+          title="Revenue"
+          value="$48,200"
+          variant="success"
+          icon={<span>💰</span>}
+        />
+        <StatCard
+          title="Active Tasks"
+          value="5"
+          variant="error"
+          icon={<span>📝</span>}
+        />
+      </div>
 
-        <Card>
-          <Card.Header>
-            <Card.Title>Your Profile</Card.Title>
-          </Card.Header>
-          <Card.Body>
-            <div className="flex flex-col gap-sm">
-              <div>
-                <div className="text-sm text-gray-600">Name</div>
-                <div className="font-medium">{user?.full_name || user?.fullName || "N/A"}</div>
-              </div>
-              <div>
-                <div className="text-sm text-gray-600">Email</div>
-                <div className="font-medium">{user?.email}</div>
-              </div>
-              <div>
-                <div className="text-sm text-gray-600">Role</div>
-                <div className="font-medium">{user?.role || "User"}</div>
-              </div>
-            </div>
-          </Card.Body>
-        </Card>
-
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))", gap: "var(--spacing-lg)" }}>
         <Card>
           <Card.Header>
             <Card.Title>Recent Activity</Card.Title>
           </Card.Header>
           <Card.Body>
-            <div className="text-sm text-gray-500">
-              No recent activity
+            <ul className="list-disc pl-md space-y-sm text-gray-600">
+              <li>New lead <strong>Acme Corp</strong> added today.</li>
+              <li>Deal <strong>Project X</strong> moved to negotiation.</li>
+              <li>Call scheduled with <strong>John Doe</strong> for tomorrow.</li>
+            </ul>
+          </Card.Body>
+        </Card>
+
+        <Card>
+          <Card.Header>
+            <Card.Title>Quick Actions</Card.Title>
+          </Card.Header>
+          <Card.Body>
+            <div className="flex gap-sm">
+              <button className="btn btn-primary btn-sm">Add Lead</button>
+              <button className="btn btn-secondary btn-sm">Create Deal</button>
             </div>
           </Card.Body>
         </Card>
