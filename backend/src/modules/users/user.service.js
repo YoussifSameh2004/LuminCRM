@@ -70,7 +70,7 @@ export async function updateUserRoleService(userId, roleId, requestingUserId) {
     // 3. Company Requirement Check
     // User must belong to a company to have a role (unless we are removing the role)
     if (roleId !== null && !targetUser.company_id) {
-         throw new ApiError(400, "User must belong to a company to be assigned a role.");
+        throw new ApiError(400, "User must belong to a company to be assigned a role.");
     }
 
     // Update the role
@@ -228,6 +228,11 @@ export async function assignUserToCompanyService(userId, companyId, roleId) {
     const user = await userRepo.findUserById(userId);
     if (!user) {
         throw new ApiError(404, "User not found");
+    }
+
+    const { ROLE_IDS } = await import("../../common/constants/roles.js");
+    if (user.role_id === ROLE_IDS.SUPER_ADMIN) {
+        throw new ApiError(403, "Super Admin cannot be assigned to a company");
     }
 
     const updatedUser = await userRepo.updateUserCompany(userId, companyId, roleId);

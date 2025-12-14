@@ -88,6 +88,7 @@ export async function loginUser({ email, password, ip, userAgent }) {
       role: user.role_name || ROLES.SALES,
       companyId: user.company_id,
       companyName: user.company_name,
+      companyIsActive: user.company_is_active,
     },
     accessToken,
     refreshToken,

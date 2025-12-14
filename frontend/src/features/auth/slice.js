@@ -1,38 +1,45 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const tokenFromStorage = localStorage.getItem("accessToken");
-const userFromStorage = localStorage.getItem("user");
-
-const refreshTokenFromStorage = localStorage.getItem("refreshToken");
-
 const initialState = {
-  user: userFromStorage ? JSON.parse(userFromStorage) : null,
-  accessToken: tokenFromStorage || null,
-  refreshToken: refreshTokenFromStorage || null,
+  user: JSON.parse(localStorage.getItem("user")) || null,
+  accessToken: localStorage.getItem("accessToken") || null,
+  refreshToken: localStorage.getItem("refreshToken") || null,
+  isCompanyLocked: false,
 };
 
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    setCredentials(state, action) {
+    setCredentials: (state, action) => {
       const { user, accessToken, refreshToken } = action.payload;
       state.user = user;
       state.accessToken = accessToken;
-      if (refreshToken) {
-        state.refreshToken = refreshToken;
-        localStorage.setItem("refreshToken", refreshToken);
+      state.refreshToken = refreshToken;
+
+      // If companyIsActive is explicitly false, lock the company
+      // Note: If property is missing (e.g. old backend), default to true/unlocked
+      if (user.companyIsActive === false) {
+        state.isCompanyLocked = true;
+      } else {
+        state.isCompanyLocked = false;
       }
-      localStorage.setItem("accessToken", accessToken);
+
       localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("refreshToken", refreshToken);
     },
-    logout(state) {
+    logout: (state) => {
       state.user = null;
       state.accessToken = null;
       state.refreshToken = null;
+      state.isCompanyLocked = false;
+      localStorage.removeItem("user");
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
-      localStorage.removeItem("user");
+    },
+    setCompanyLocked: (state, action) => {
+      state.isCompanyLocked = action.payload;
     },
     updateAccessToken(state, action) {
       state.accessToken = action.payload;
@@ -41,5 +48,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { setCredentials, logout, updateAccessToken } = authSlice.actions;
+export const { setCredentials, logout, setCompanyLocked } = authSlice.actions;
 export default authSlice.reducer;

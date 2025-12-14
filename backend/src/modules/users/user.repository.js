@@ -2,7 +2,7 @@ import { pool } from "../../db/index.js";
 
 export async function findUserByEmail(email) {
   const result = await pool.query(
-    `SELECT u.*, r.name as role_name, c.name as company_name
+    `SELECT u.*, r.name as role_name, c.name as company_name, c.is_active as company_is_active
      FROM users u
      LEFT JOIN roles r ON u.role_id = r.id
      LEFT JOIN companies c ON u.company_id = c.id

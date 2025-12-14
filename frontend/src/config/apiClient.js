@@ -1,5 +1,6 @@
 import axios from "axios";
 import { store } from "../app/store";
+import { setCompanyLocked } from "../features/auth/slice";
 
 const apiClient = axios.create({
   baseURL: "http://127.0.0.1:5000/api",
@@ -11,7 +12,7 @@ apiClient.interceptors.request.use((config) => {
   const token = state.auth.accessToken;
   if (token) {
     // console.log("apiClient: Attaching token", token.substring(0, 10) + "...");
-    config.headers.Authorization = `Bearer ${token}`;
+    config.headers.Authorization = `Bearer ${token} `;
   }
   return config;
 });
@@ -36,6 +37,12 @@ apiClient.interceptors.response.use(
   },
   async (error) => {
     const originalRequest = error.config;
+
+    // Check for company inactive 403
+    if (error.response?.status === 403 && error.response?.data?.message === "Company is inactive. Access restricted.") {
+      store.dispatch(setCompanyLocked(true));
+      return Promise.reject(error);
+    }
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {

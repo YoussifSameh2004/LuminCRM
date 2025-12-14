@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useAuth } from "../../hooks/useAuth";
 
-export default function Header() {
+export default function Header({ toggleSidebar, isSidebarOpen }) {
     const [showMenu, setShowMenu] = useState(false);
     const user = useSelector((state) => state.auth.user);
     const { logout } = useAuth();
@@ -20,9 +20,32 @@ export default function Header() {
 
     return (
         <header className="header">
-            <div className="header-title">
-                {user?.companyName && <span className="text-sm text-gray-500 mr-2">{user.companyName} | </span>}
-                Welcome back, {user?.full_name || user?.fullName || user?.email}
+            <div className="header-title" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <button
+                    onClick={toggleSidebar}
+                    style={{
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: '0.5rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--color-gray-600)'
+                    }}
+                >
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        {isSidebarOpen ? (
+                            <path d="M18 6L6 18M6 6l12 12" />
+                        ) : (
+                            <path d="M3 12h18M3 6h18M3 18h18" />
+                        )}
+                    </svg>
+                </button>
+                <div>
+                    {user?.companyName && <span className="text-sm text-gray-500 mr-2">{user.companyName} | </span>}
+                    Welcome back, {user?.full_name || user?.fullName || user?.email}
+                </div>
             </div>
 
             <div className="header-actions">

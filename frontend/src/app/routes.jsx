@@ -9,6 +9,7 @@ import ProfilePage from "../pages/ProfilePage";
 import NotFoundPage from "../features/auth/pages/NotFoundPage";
 import CompaniesPage from "../pages/Companies/Companies";
 import InvitationPage from "../pages/InvitationPage";
+import PendingApprovalPage from "../pages/PendingApprovalPage";
 
 export const routes = [
     // Public Routes
@@ -61,6 +62,13 @@ export const routes = [
         protected: true,
         roles: ["SUPER_ADMIN"],
         title: "Companies",
+    },
+    {
+        path: "/pending-approval",
+        element: <PendingApprovalPage />,
+        protected: true,
+        roles: [], // Accessible to all authenticated (even if no role)
+        title: "Pending Approval",
     },
 
     // Future Placeholders (can be replaced with real pages later)

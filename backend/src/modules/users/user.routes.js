@@ -12,6 +12,7 @@ import {
   respondToInvitation
 } from "./user.controller.js";
 import { authMiddleware, requireRoles } from "../../common/middlewares/auth.js";
+import { checkCompanyStatus } from "../../common/middlewares/checkCompanyStatus.js";
 import { ROLES } from "../../common/constants/roles.js";
 import { validate } from "../../common/middlewares/validate.js";
 import {
@@ -23,13 +24,15 @@ import {
 
 const router = Router();
 
+
 // current logged-in user
-router.get("/me", authMiddleware, getMe);
+router.get("/me", authMiddleware, checkCompanyStatus, getMe);
 
 // list all users (ADMIN only)
 router.get(
   "/",
   authMiddleware,
+  checkCompanyStatus,
   requireRoles(ROLES.ADMIN),
   getAllUsers
 );
@@ -38,6 +41,7 @@ router.get(
 router.patch(
   "/:id/role",
   authMiddleware,
+  checkCompanyStatus,
   requireRoles(ROLES.ADMIN),
   validate(updateRoleSchema),
   updateUserRole
@@ -47,6 +51,7 @@ router.patch(
 router.patch(
   "/:id/status",
   authMiddleware,
+  checkCompanyStatus,
   requireRoles(ROLES.ADMIN),
   validate(updateStatusSchema),
   updateUserStatus
@@ -56,6 +61,7 @@ router.patch(
 router.patch(
   "/:id/profile",
   authMiddleware,
+  checkCompanyStatus,
   validate(updateProfileSchema),
   updateUserProfile
 );
@@ -63,6 +69,7 @@ router.patch(
 router.get(
   "/login-logs",
   authMiddleware,
+  checkCompanyStatus,
   requireRoles(ROLES.ADMIN),
   getLoginLogs
 );
@@ -71,6 +78,7 @@ router.get(
 router.post(
   "/invite",
   authMiddleware,
+  checkCompanyStatus,
   requireRoles(ROLES.ADMIN, ROLES.SUPER_ADMIN),
   validate(inviteUserSchema),
   inviteUser

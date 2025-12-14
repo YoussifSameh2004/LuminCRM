@@ -170,6 +170,7 @@ export default function UsersPage() {
                     <th>ID</th>
                     <th>Name</th>
                     <th>Email</th>
+                    <th>Company</th>
                     <th>Role</th>
                     <th>Status</th>
                     <th>Created</th>
@@ -191,6 +192,15 @@ export default function UsersPage() {
                       <td>{user.id}</td>
                       <td className="font-medium">{user.full_name}</td>
                       <td>{user.email}</td>
+                      <td>
+                        {user.company_name ? (
+                          <span className="bg-gray-100 text-gray-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                            {user.company_name}
+                          </span>
+                        ) : (
+                          <span className="text-gray-400 text-xs italic">Unassigned</span>
+                        )}
+                      </td>
                       <td>
                         <RoleBadge role={user.role} />
                       </td>
@@ -215,17 +225,41 @@ export default function UsersPage() {
                           >
                             View
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            onClick={() => {
-                              console.log("Change Role Clicked", user);
-                              setSelectedUser(user);
-                              setShowRoleModal(true);
-                            }}
-                          >
-                            Change Role
-                          </Button>
+                          {/* Change Role Button Logic */}
+                          {(() => {
+                            const isSuperAdmin = auth.user.role === "SUPER_ADMIN";
+                            const isAdmin = auth.user.role === "ADMIN";
+                            const isManager = auth.user.role === "MANAGER";
+
+                            const targetIsSuperAdmin = user.role === "SUPER_ADMIN";
+                            const targetIsAdmin = user.role === "ADMIN";
+                            const targetIsManager = user.role === "MANAGER";
+
+                            let canEdit = false;
+                            if (isSuperAdmin) canEdit = true;
+                            else if (isAdmin && !targetIsSuperAdmin && !targetIsAdmin) canEdit = true;
+                            else if (isManager && !targetIsSuperAdmin && !targetIsAdmin && !targetIsManager) canEdit = true;
+
+                            // Requirement: Cannot assign role if user is not in a company
+                            if (!user.company_id) {
+                                canEdit = false;
+                            }
+
+                            if (!canEdit) return null;
+
+                            return (
+                              <Button
+                                size="sm"
+                                variant="primary"
+                                onClick={() => {
+                                  setSelectedUser(user);
+                                  setShowRoleModal(true);
+                                }}
+                              >
+                                Change Role
+                              </Button>
+                            );
+                          })()}
                           {auth.user.role === "SUPER_ADMIN" && (
                             <Button
                               size="sm"
@@ -257,53 +291,61 @@ export default function UsersPage() {
         </Card.Body>
       </Card>
 
-      {selectedUser && (
-        <EditUserRoleModal
-          isOpen={showRoleModal}
-          onClose={() => {
-            setShowRoleModal(false);
-            setSelectedUser(null);
-          }}
-          user={selectedUser}
-          onSave={(roleId) => handleRoleChange(selectedUser.id, roleId)}
-        />
-      )}
+      {
+        selectedUser && (
+          <EditUserRoleModal
+            isOpen={showRoleModal}
+            onClose={() => {
+              setShowRoleModal(false);
+              setSelectedUser(null);
+            }}
+            user={selectedUser}
+            onSave={(roleId) => handleRoleChange(selectedUser.id, roleId)}
+          />
+        )
+      }
 
-      {selectedUser && (
-        <UserDetailModal
-          isOpen={showDetailModal}
-          onClose={() => {
-            setShowDetailModal(false);
-            setSelectedUser(null);
-          }}
-          user={selectedUser}
-        />
-      )}
+      {
+        selectedUser && (
+          <UserDetailModal
+            isOpen={showDetailModal}
+            onClose={() => {
+              setShowDetailModal(false);
+              setSelectedUser(null);
+            }}
+            user={selectedUser}
+          />
+        )
+      }
 
-      {showInviteModal && (
-        <InviteUserModal
-          onClose={() => setShowInviteModal(false)}
-          onSuccess={() => {
-            loadUsers();
-            setShowInviteModal(false);
-          }}
-        />
-      )}
+      {
+        showInviteModal && (
+          <InviteUserModal
+            onClose={() => setShowInviteModal(false)}
+            onSuccess={() => {
+              loadUsers();
+              setShowInviteModal(false);
+            }}
+          />
+        )
+      }
 
-      {showAssignModal && selectedUser && (
-        <AssignCompanyModal
-          user={selectedUser}
-          onClose={() => {
-            setShowAssignModal(false);
-            setSelectedUser(null);
-          }}
-          onSuccess={() => {
-            loadUsers();
-            setShowAssignModal(false);
-            setSelectedUser(null);
-          }}
-        />
-      )}
-    </MainLayout>
+      {
+        showAssignModal && selectedUser && (
+          <AssignCompanyModal
+            user={selectedUser}
+            onClose={() => {
+              setShowAssignModal(false);
+              setSelectedUser(null);
+            }}
+            onSuccess={() => {
+              loadUsers();
+              setShowAssignModal(false);
+              setSelectedUser(null);
+            }}
+          />
+        )
+      }
+    </MainLayout >
   );
 }
