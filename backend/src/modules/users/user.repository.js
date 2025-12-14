@@ -2,7 +2,7 @@ import { pool } from "../../db/index.js";
 
 export async function findUserByEmail(email) {
   const result = await pool.query(
-    `SELECT u.*, r.name as role_name, c.name as company_name
+    `SELECT u.*, r.name as role_name, c.name as company_name, c.is_active as company_is_active
      FROM users u
      LEFT JOIN roles r ON u.role_id = r.id
      LEFT JOIN companies c ON u.company_id = c.id
@@ -12,7 +12,7 @@ export async function findUserByEmail(email) {
   return result.rows[0] || null;
 }
 
-export async function createUser({ fullName, email, passwordHash, roleId, companyId }) {
+export async function createUser({ fullName, email, passwordHash, roleId = null, companyId = null }) {
   const result = await pool.query(
     `INSERT INTO users (full_name, email, password_hash, role_id, company_id)
      VALUES ($1, $2, $3, $4, $5)

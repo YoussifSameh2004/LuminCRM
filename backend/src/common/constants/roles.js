@@ -5,3 +5,11 @@ export const ROLES = {
   SUPPORT: "SUPPORT",
   SUPER_ADMIN: "SUPER_ADMIN",
 };
+
+export const ROLE_IDS = {
+  ADMIN: 1,
+  MANAGER: 2,
+  SALES: 3,
+  SUPPORT: 4,
+  SUPER_ADMIN: 5
+};

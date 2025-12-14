@@ -5,23 +5,18 @@ import MainLayout from "../../../components/layout/MainLayout";
 
 export default function ProtectedRoute({ children, allowedRoles }) {
     const { accessToken, user } = useSelector((state) => state.auth);
+    // Use location to check current path (need to import useLocation)
+    const location = window.location.pathname;
 
     if (!accessToken) {
         return <Navigate to="/login" replace />;
     }
 
     if (accessToken && !user) {
-        console.log("ProtectedRoute: Token exists but no user, showing loading");
-        // Simple loading state
         return <div style={{ padding: 20, textAlign: 'center' }}>Loading user data...</div>;
     }
 
-    // Check if account is active
     if (user && user.is_active === false) {
-        // In a real app we might redirect to a dedicated "Account Inactive" page
-        // For now, let's logout or show a message. 
-        // Safe implementation: redirect to login with a query param or just let the API reject calls.
-        // Better: Show a "Not Authorized" or "Inactive" screen.
         return (
             <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '1rem' }}>
                 <h2>Account Inactive</h2>
@@ -31,12 +26,29 @@ export default function ProtectedRoute({ children, allowedRoles }) {
         );
     }
 
-    if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+    // PENDING APPROVAL LOGIC
+    // 1. If user has NO role, they MUST be on /pending-approval
+    if (!user.role) {
+        if (location !== "/pending-approval") {
+            return <Navigate to="/pending-approval" replace />;
+        }
+        // If they are on pending-approval, render it (skip MainLayout if preferred, but component handles it)
+        return <>{children}</>;
+    }
+
+    // 2. If user HAS role, they should NOT be on /pending-approval
+    if (user.role && location === "/pending-approval") {
+        return <Navigate to="/dashboard" replace />;
+    }
+
+    // Role-based Access Control
+    // If allowedRoles is empty array [], it means "Any logged in user (with a role)"
+    if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
         console.log("ProtectedRoute: User not authorized");
-        return <Navigate to="/dashboard" replace />; 
+        return <Navigate to="/dashboard" replace />;
     }
 
     // Wrap in MainLayout automatically for protected routes
-    console.log("ProtectedRoute: Rendering children");
+    // Note: PendingApprovalPage includes MainLayout internally if needed, or we wrap here.
     return <>{children}</>;
 }

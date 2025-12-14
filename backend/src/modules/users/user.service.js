@@ -5,21 +5,72 @@ import crypto from "crypto";
 import { sendInvitationEmail } from "../../services/email.service.js";
 
 export async function updateUserRoleService(userId, roleId, requestingUserId) {
-    // Verify the role exists
+    // Verify the role exists (basic check)
     const role = await userRepo.findRoleById(roleId);
     if (!role) {
         throw new ApiError(400, "Invalid role ID");
     }
 
-    // Verify the user exists
-    const user = await userRepo.findUserById(userId);
-    if (!user) {
+    // Verify target user exists
+    const targetUser = await userRepo.findUserById(userId);
+    if (!targetUser) {
         throw new ApiError(404, "User not found");
     }
 
-    // Prevent users from changing their own role
+    // Verify requesting user to check their permission level
+    const requestingUser = await userRepo.findUserById(requestingUserId);
+    if (!requestingUser) {
+        // Should not happen if auth middleware is working
+        throw new ApiError(401, "Requesting user not found");
+    }
+
+    // 1. Prevent changing own role (already there, simplified)
     if (userId === requestingUserId) {
         throw new ApiError(403, "You cannot change your own role");
+    }
+
+    const { ROLE_IDS } = await import("../../common/constants/roles.js");
+
+    // 2. Security Checks
+    const isSuperAdmin = requestingUser.role_id === ROLE_IDS.SUPER_ADMIN;
+    const isAdmin = requestingUser.role_id === ROLE_IDS.ADMIN;
+
+    // If requester is NOT Super Admin
+    if (!isSuperAdmin) {
+        // A. Prevent modifying a Super Admin
+        if (targetUser.role_id === ROLE_IDS.SUPER_ADMIN) {
+            throw new ApiError(403, "You cannot modify a Super Admin");
+        }
+
+        // B. Prevent assigning Super Admin role
+        if (roleId === ROLE_IDS.SUPER_ADMIN) {
+            throw new ApiError(403, "You cannot assign Super Admin role");
+        }
+
+        // C. Tenant Isolation check: Target user must be in same company
+        // (Assuming requestingUser.company_id is populated)
+        if (requestingUser.company_id !== targetUser.company_id) {
+            throw new ApiError(403, "User belongs to a different company");
+        }
+
+        // D. Hierarchy Check: Cannot modify someone of equal or higher rank
+        // Lower ID = Higher Rank (1=Admin, 2=Manager...)
+        // Requester (e.g. 2) trying to edit Target (e.g. 1 or 2) -> Fail
+        if (targetUser.role_id <= requestingUser.role_id) {
+            throw new ApiError(403, "You cannot modify a user with equal or higher role");
+        }
+
+        // E. Promotion Check: Cannot promote someone to equal or higher rank than self
+        // Requester (e.g. 2) trying to set Role (e.g. 1 or 2) -> Fail
+        if (roleId <= requestingUser.role_id) {
+            throw new ApiError(403, "You cannot grant a role equal to or higher than your own");
+        }
+    }
+
+    // 3. Company Requirement Check
+    // User must belong to a company to have a role (unless we are removing the role)
+    if (roleId !== null && !targetUser.company_id) {
+        throw new ApiError(400, "User must belong to a company to be assigned a role.");
     }
 
     // Update the role
@@ -177,6 +228,11 @@ export async function assignUserToCompanyService(userId, companyId, roleId) {
     const user = await userRepo.findUserById(userId);
     if (!user) {
         throw new ApiError(404, "User not found");
+    }
+
+    const { ROLE_IDS } = await import("../../common/constants/roles.js");
+    if (user.role_id === ROLE_IDS.SUPER_ADMIN) {
+        throw new ApiError(403, "Super Admin cannot be assigned to a company");
     }
 
     const updatedUser = await userRepo.updateUserCompany(userId, companyId, roleId);

@@ -22,22 +22,22 @@ export async function registerUser({ fullName, email, password }) {
     throw err;
   }
 
-  const role = await findRoleByName(ROLES.SALES); // default role
+  // const role = await findRoleByName(ROLES.SALES); // Default role removed
   const passwordHash = await hashPassword(password);
 
   // Default to company 1 for public registration for now
   // In a real multi-tenant app, you might create a company or require an invite code
-  const defaultCompanyId = 1;
+  // const defaultCompanyId = 1; 
 
   const user = await createUser({
     fullName,
     email,
     passwordHash,
-    roleId: role?.id || null,
-    companyId: defaultCompanyId,
+    roleId: null, // explicit null for new users
+    companyId: null, // explicit null (Pending Assignment)
   });
 
-  const payload = { userId: user.id, role: ROLES.SALES, companyId: defaultCompanyId };
+  const payload = { userId: user.id, role: null, companyId: null };
 
   const accessToken = signAccessToken(payload);
   const refreshToken = signRefreshToken(payload);
@@ -88,6 +88,7 @@ export async function loginUser({ email, password, ip, userAgent }) {
       role: user.role_name || ROLES.SALES,
       companyId: user.company_id,
       companyName: user.company_name,
+      companyIsActive: user.company_is_active,
     },
     accessToken,
     refreshToken,

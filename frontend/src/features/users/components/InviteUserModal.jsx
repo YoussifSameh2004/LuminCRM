@@ -3,6 +3,8 @@ import { useSelector } from "react-redux";
 import { inviteUser } from "../api";
 import { toast } from "react-toastify";
 import apiClient from "../../../config/apiClient";
+import Modal from "../../../components/ui/Modal";
+import Button from "../../../components/ui/Button";
 
 // Simple roles map for the dropdown
 const ROLE_OPTIONS = [
@@ -60,72 +62,66 @@ export default function InviteUserModal({ onClose, onSuccess }) {
     };
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center" style={{ zIndex: 9999 }}>
-            <div className="bg-white rounded-lg p-6 w-full max-w-md">
-                <h2 className="text-xl font-bold mb-4">Invite New User</h2>
-                <form onSubmit={handleSubmit}>
-
-                    {currentUser?.role === "SUPER_ADMIN" && (
-                        <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700">Company</label>
-                            <select
-                                value={selectedCompanyId}
-                                onChange={(e) => setSelectedCompanyId(e.target.value)}
-                                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-                                required
-                            >
-                                <option value="">Select Company...</option>
-                                {companies.map((c) => (
-                                    <option key={c.id} value={c.id}>
-                                        {c.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    )}
-
+        <Modal
+            isOpen={true} // Controlled by parent conditional rendering
+            onClose={onClose}
+            title="Invite New User"
+            footer={
+                <>
+                    <Button variant="secondary" onClick={onClose} disabled={loading}>
+                        Cancel
+                    </Button>
+                    <Button variant="primary" onClick={handleSubmit} loading={loading}>
+                        {loading ? "Inviting..." : "Invite"}
+                    </Button>
+                </>
+            }
+        >
+            <form onSubmit={handleSubmit} id="invite-form">
+                {currentUser?.role === "SUPER_ADMIN" && (
                     <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700">Email</label>
-                        <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                        <label className="block text-sm font-medium text-gray-700">Company</label>
+                        <select
+                            value={selectedCompanyId}
+                            onChange={(e) => setSelectedCompanyId(e.target.value)}
                             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
                             required
-                        />
-                    </div>
-                    <div className="mb-6">
-                        <label className="block text-sm font-medium text-gray-700">Role</label>
-                        <select
-                            value={roleId}
-                            onChange={(e) => setRoleId(e.target.value)}
-                            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
                         >
-                            {ROLE_OPTIONS.map((role) => (
-                                <option key={role.value} value={role.value}>
-                                    {role.label}
+                            <option value="">Select Company...</option>
+                            {companies.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                    {c.name}
                                 </option>
                             ))}
                         </select>
                     </div>
-                    <div className="flex justify-end gap-2">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="px-4 py-2 border rounded hover:bg-gray-50"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
-                        >
-                            {loading ? "Inviting..." : "Invite"}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                )}
+
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700">Email</label>
+                    <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                        required
+                    />
+                </div>
+                <div className="mb-6">
+                    <label className="block text-sm font-medium text-gray-700">Role</label>
+                    <select
+                        value={roleId}
+                        onChange={(e) => setRoleId(e.target.value)}
+                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                    >
+                        {ROLE_OPTIONS.map((role) => (
+                            <option key={role.value} value={role.value}>
+                                {role.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            </form>
+        </Modal>
     );
 }
